@@ -10,7 +10,7 @@ Agenteca collects nothing. The plugin runs on your computer, has no account, no 
 
 ## What runs, and where
 
-- **Everything runs locally.** The MCP server is started on your computer by `npx -y @agenteca/mcp@0.1.0`. It calls the `ahub` command line, also on your computer.
+- **Everything runs locally.** The MCP server is started on your computer by `npx -y @agenteca/mcp@0.2.0`. It calls the `ahub` command line, also on your computer.
 - **Files it writes.** When you agree to an installation, update or removal, `ahub` writes or removes the package's files in your project (or in your home folder for a user-scope installation), plus `apm.yml` and `apm.lock.yaml`, and keeps a cache of the git repositories it read (`~/.cache/ahub`). It writes the list of registries you add to `~/.config/ahub/config.json`. These files stay on your computer.
 
 ## Network requests
