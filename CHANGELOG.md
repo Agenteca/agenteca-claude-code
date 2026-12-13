@@ -2,11 +2,17 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+
+- Installing, updating and removing run the `ahub` command that the user installed, never a package fetched on the fly: the Claude plugin directory refuses plugins that run packages from npm. Without `ahub`, the skill points to its installation and stops; searching and reading still work.
+
 ## [0.3.0] - 2026-12-13
 
 ### Changed
 
-- Searching and reading packages go through the hosted Agenteca MCP server, `https://agenteca.org/mcp` (read only: `catalog_search`, `package_info`, `catalog_uses`): nothing is started on the computer for that. Installing, updating and removing run `npx -y @agenteca/cli@0.2.4 …`, which Claude Code asks the user to approve, after the skill has shown the plan.
+- Searching and reading packages go through the hosted Agenteca MCP server, `https://agenteca.org/mcp` (read only: `catalog_search`, `package_info`, `catalog_uses`): nothing is started on the computer for that. Installing, updating and removing run `@agenteca/cli` 0.2.4 from npm, which Claude Code asks the user to approve, after the skill has shown the plan.
 - The README and the privacy policy says what is sent to whom: the searches to the hosted server, and the anonymous install counts of `ahub` (they used to say that nothing was sent).
 - The plugin check runs in the CI workflow: the Claude plugin directory accepts only Markdown, text, JSON, YAML and images in the submitted folder.
 

@@ -11,7 +11,7 @@ The plugin has no account. To search and read packages, it connects to the hoste
 ## What runs, and where
 
 - **Searching and reading** run on the hosted Agenteca MCP server. Nothing is started on your computer for that.
-- **Installing, updating and removing** run `ahub` on your computer, only when Claude Code asks you and you accept: `npx -y @agenteca/cli@0.2.4 …`.
+- **Installing, updating and removing** run `ahub` on your computer, only when Claude Code asks you and you accept. You install `ahub` yourself; the plugin never installs it.
 - **Files it writes.** When you agree to an installation, update or removal, `ahub` writes or removes the package's files in your project (or in your home folder for a user-scope installation), plus `apm.yml` and `apm.lock.yaml`, and keeps a cache of the git repositories it read (`~/.cache/ahub`). It writes its settings to `~/.config/ahub/config.json`. These files stay on your computer.
 
 ## Network requests
@@ -20,7 +20,6 @@ The plugin has no account. To search and read packages, it connects to the hoste
 |---|---|---|
 | The Agenteca MCP server (`agenteca.org/mcp`) | When you search the catalog or read a package | Your search words, the names of the packages you read, your IP address |
 | The Agenteca catalog that lists a package you install or update (`agenteca.org` by default) | After an installation or update, unless install counts are off | The package name, its version, the target tool, your IP address (used for one day in memory to count one computer once, never written down) |
-| The npm registry (`registry.npmjs.org`) | When `npx` downloads `@agenteca/cli` and its dependencies, for an installation you accepted | The names and versions of these packages, your IP address |
 | The git hosts of the packages you name (for example GitHub) | When you install or update a package | The repository requested, your IP address, and the credentials of your own git configuration for private repositories |
 | The catalogs (registries) you add yourself | When you search a catalog | Your search terms, your IP address |
 
