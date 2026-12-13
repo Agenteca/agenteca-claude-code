@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-13
+
+### Changed
+
+- The CI check that forbids package runners spells their names with a character class and now covers `.github/` too: no file of the repository contains them any more.
+
 ## [0.3.1] - 2026-12-13
 
 ### Changed

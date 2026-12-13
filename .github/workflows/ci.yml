@@ -80,9 +80,10 @@ jobs:
           }
 
           // No package runner: the Claude plugin directory refuses plugins that run packages from npm or PyPI.
+          // The runner names are written with a character class, so that no file of the repository, this one included, contains them.
           const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.name === '.git' ? [] : d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
-          for (const file of walk('.').filter((f) => !f.startsWith('./.github/') && /\.(md|json|ya?ml|txt)$/.test(f))) {
-            check(!/\b(npx|uvx|pnpx|bunx)\b/i.test(readFileSync(file, 'utf8')), `${file}: mentions a package runner (npx, uvx…)`);
+          for (const file of walk('.').filter((f) => /\.(md|json|ya?ml|txt)$/.test(f))) {
+            check(!/\b(np[x]|uv[x]|pnp[x]|bun[x])\b/i.test(readFileSync(file, 'utf8')), `${file}: mentions a package runner`);
           }
 
           if (errors.length > 0) {

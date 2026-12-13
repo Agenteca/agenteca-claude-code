@@ -62,7 +62,7 @@ Each package is scanned before installation (invisible Unicode, download-and-exe
 
 ## Status
 
-Version 0.3.1. Searching and reading go through `https://agenteca.org/mcp`; installing runs your `ahub`. Checked: the validation of `.github/workflows/ci.yml` passes. Not checked: a real installation through `/plugin marketplace add`, and running `/hub` in a session.
+Version 0.3.2. Searching and reading go through `https://agenteca.org/mcp`; installing runs your `ahub`. Checked: the validation of `.github/workflows/ci.yml` passes. Not checked: a real installation through `/plugin marketplace add`, and running `/hub` in a session.
 
 The skill and the MCP server's tools are written in English; Claude answers in your language. Messages coming from `ahub` follow `AHUB_LANG` (`en`, `fr`, `es`, `zh`, `hi`), or your system's language.
 
