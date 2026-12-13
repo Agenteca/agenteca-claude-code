@@ -2,7 +2,7 @@
 
 ![Agenteca](.claude-plugin/icon.png)
 
-The Agenteca plugin for **Claude Code**. It adds the `/hub` command and declares the `agenteca` MCP server, so you can search, inspect, install, update and remove AI agent packages without leaving the tool.
+The Agenteca plugin for **Claude Code**. It adds the `/hub` command and connects to the hosted Agenteca MCP server, so you can search, inspect, install, update and remove AI agent packages without leaving the tool.
 
 Agenteca is a catalog and manager for agent packages: skills, agents, commands, hooks and MCP servers, installed from git repositories into Claude Code, Codex, GitHub Copilot and Cursor. Packages follow the OpenAPM format.
 
@@ -20,27 +20,30 @@ In Claude Code:
 
 ## Use
 
-| Command | What it does |
-|---|---|
-| `/hub search <words>` | Search the catalog |
-| `/hub info <package>` | Show what a package contains before installing it |
-| `/hub install <package>` | Install, after showing the plan and getting your agreement |
-| `/hub update [package]` | Update |
-| `/hub remove <package>` | Remove the package and its files |
-| `/hub list`, `/hub outdated` | Installed packages, available updates |
+| Command                      | What it does                                               |
+| ---------------------------- | ---------------------------------------------------------- |
+| `/hub search <words>`        | Search the catalog                                         |
+| `/hub info <package>`        | Show what a package contains before installing it          |
+| `/hub install <package>`     | Install, after showing the plan and getting your agreement |
+| `/hub update [package]`      | Update                                                     |
+| `/hub remove <package>`      | Remove the package and its files                           |
+| `/hub list`, `/hub outdated` | Installed packages, available updates                      |
 
 The skill is named `hub` inside the `agenteca` plugin, so its full name is `/agenteca:hub`. The short form `/hub` works as long as no other command uses that name.
 
-## What this plugin runs, fetches and writes
+## What this plugin connects to, runs and writes
 
 Nothing here is hidden; this section lists all of it.
 
-- **It starts one local program.** The MCP server is launched with `npx -y @agenteca/mcp@0.2.0`: `npx` downloads that exact version of the [`@agenteca/mcp`](https://github.com/agenteca/agenteca-mcp) package, and its dependencies `@agenteca/cli` and `@agenteca/core`, from the npm registry. All three are open source under Apache-2.0.
-- **It fetches git repositories you name.** When you search, inspect or install a package, the `ahub` command reads the catalog and clones the package's repository with `git`. No code from a package is executed during installation.
-- **It writes files in your project, after you agree.** Installing a package writes that package's agents, skills, commands, hooks and MCP server entries into your project (for example under `.claude/`), plus `apm.yml` and `apm.lock.yaml`. Every write is listed in a plan first, and a file you edited by hand is never overwritten without a separate agreement.
-- **It sends no telemetry.** The plugin, the MCP server and the CLI collect nothing and call no Agenteca service. The only network traffic is to npm (to fetch the packages above) and to the git hosts and catalogs you point it at.
+- **It connects to one remote MCP server, which only reads.** Searching and reading packages goes through the Agenteca MCP server at `https://agenteca.org/mcp` (`catalog_search`, `package_info`, `catalog_uses`). Nothing is started on your computer for that.
+- **It runs `ahub` only to install, update or remove, and only with your approval.** The skill has Claude Code run `npx -y @agenteca/cli@0.2.4 …` in your project: `npx` downloads that exact version of [`@agenteca/cli`](https://github.com/Agenteca/agenteca-cli) and `@agenteca/core` from npm (open source, Apache-2.0). Claude Code asks you before each command; the skill first shows the plan (`--dry-run`) and applies it only after you agree.
+- **It fetches the git repositories of the packages you install.** `ahub` clones them with `git`. No code from a package is executed during installation.
+- **It writes files in your project, after you agree.** Installing a package writes that package's agents, skills, commands, hooks and MCP server entries into your project, plus `apm.yml` and `apm.lock.yaml`. Every write is listed in a plan first, and a file you edited by hand is never overwritten without a separate agreement.
+- **What it sends, and to whom.** The hosted MCP server receives your searches and the names of the packages you read. `ahub` contacts npm, the git hosts of the packages you install and the Agenteca catalog; after you install or update a package listed there, it tells the catalog the package name, its version and the target tool, to count installs: no identifier, no IP address kept, nothing about your project. The first time, it explains this and sends nothing. To turn it off: `ahub config set install-count off` (or `DO_NOT_TRACK=1`). Details: [agenteca.org/privacy](https://agenteca.org/privacy).
 - **It reads no credentials.** Access to private repositories relies on your existing git configuration.
-- **It has no hooks.** The plugin itself contains one skill and one MCP server declaration.
+- **It has no hooks.** The plugin itself contains one skill and the declaration of the hosted MCP server.
+
+To search, read and install through MCP tools from your own computer instead, use the local server [`@agenteca/mcp`](https://github.com/Agenteca/agenteca-mcp).
 
 The [privacy policy](PRIVACY.md) gives the same information in detail.
 
@@ -48,24 +51,22 @@ Each package is scanned before installation (invisible Unicode, download-and-exe
 
 ## What is in this repository
 
-| File | Role |
-|---|---|
-| `.claude-plugin/plugin.json` | Plugin manifest |
+| File                              | Role                                                                 |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `.claude-plugin/plugin.json`      | Plugin manifest                                                      |
 | `.claude-plugin/marketplace.json` | One-plugin marketplace, for direct installation from this repository |
-| `skills/hub/SKILL.md` | The `/hub` skill |
-| `.mcp.json` | MCP server declaration |
+| `skills/hub/SKILL.md`             | The `/hub` skill                                                     |
+| `.mcp.json`                       | Declaration of the hosted MCP server (`https://agenteca.org/mcp`)    |
 
 ## Status
 
-Version 0.2.0. It starts `@agenteca/mcp` 0.2.0. Checked: `claude plugin validate . --strict` passes and `scripts/validate.mjs` passes. Not checked: a real installation through `/plugin marketplace add`, and running `/hub` in a session.
+Version 0.3.0. Searching and reading go through `https://agenteca.org/mcp`; installing runs `@agenteca/cli` 0.2.4. Checked: the validation of `.github/workflows/ci.yml` passes. Not checked: a real installation through `/plugin marketplace add`, and running `/hub` in a session.
 
 The skill and the MCP server's tools are written in English; Claude answers in your language. Messages coming from `ahub` follow `AHUB_LANG` (`en`, `fr`, `es`, `zh`, `hi`), or your system's language.
 
 ## Development
 
-```bash
-node scripts/validate.mjs
-```
+The validation runs in `.github/workflows/ci.yml`: the Claude plugin directory accepts only Markdown, text, JSON, YAML and images in the submitted folder, so no script is kept in this repository.
 
 ## License
 
