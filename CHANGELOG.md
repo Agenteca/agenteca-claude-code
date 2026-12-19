@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-19
+
+### Changed
+
+- The CI check that forbids invisible characters gives them as code point ranges, and now covers every text file: no file of the repository contains them, not even written as escapes.
+- New Agenteca icon, the "network of agents" (an A made of linked nodes).
+
 ## [0.3.2] - 2026-12-13
 
 ### Changed

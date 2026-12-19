@@ -68,8 +68,6 @@ jobs:
             check(name === dir.name, `${file}: name (${name}) must be the name of the folder`);
             check(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '') && (name ?? '').length <= 64, `${file}: name is outside the Agent Skills standard`);
             check(description.length > 0 && description.length <= 1024, `${file}: description of 1 to 1024 characters expected`);
-            // No invisible character in a text meant for a model.
-            check(!/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u.test(text), `${file}: invisible character found`);
           }
 
           // Declared MCP server: the hosted Agenteca server, nothing started on the user's computer.
@@ -79,15 +77,21 @@ jobs:
             check(server && server.url === 'https://agenteca.org/mcp' && server.command === undefined, `${config.mcp}: "agenteca" must be the hosted server https://agenteca.org/mcp, with no local command`);
           }
 
-          // No package runner: the Claude plugin directory refuses plugins that run packages from npm or PyPI.
-          // The runner names are written with a character class, so that no file of the repository, this one included, contains them.
+          // No package runner and no invisible character, in any file: the Claude plugin directory refuses
+          // plugins that run packages from npm or PyPI, and text that a person cannot see. The runner names
+          // are written with a character class and the invisible characters as code point ranges, so that
+          // no file of the repository, this one included, contains them in any form, not even as escapes.
+          const HIDDEN = [[0x200b, 0x200f], [0x202a, 0x202e], [0x2060, 0x2069], [0xfeff, 0xfeff], [0xe0000, 0xe007f]];
+          const hidden = (text) => [...text].some((c) => HIDDEN.some(([a, b]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b));
           const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.name === '.git' ? [] : d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
           for (const file of walk('.').filter((f) => /\.(md|json|ya?ml|txt)$/.test(f))) {
-            check(!/\b(np[x]|uv[x]|pnp[x]|bun[x])\b/i.test(readFileSync(file, 'utf8')), `${file}: mentions a package runner`);
+            const text = readFileSync(file, 'utf8');
+            check(!/\b(np[x]|uv[x]|pnp[x]|bun[x])\b/i.test(text), `${file}: mentions a package runner`);
+            check(!hidden(text), `${file}: invisible character found`);
           }
 
           if (errors.length > 0) {
-            console.error(errors.map((e) => `✗ ${e}`).join('\n'));
+            console.error(errors.map((e) => `x ${e}`).join('\n'));
             process.exit(1);
           }
           console.log('Plugin is valid.');
